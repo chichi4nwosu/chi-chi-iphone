@@ -334,35 +334,50 @@
   /* ===================================================================
      MAPS
      =================================================================== */
-  const STD = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-  const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
   const KIND = { school: 'cap', home: 'star', travel: 'plane' }, KCOL = { school: '#ff9500', home: '#ff3b30', travel: '#007aff' };
 
   IOS.register({
     id: 'maps', name: 'Maps', icon: 'maps',
     create(win, args) {
-      win.style.background = '#e8ecef';
+      win.style.background = '#05070f';
       win.innerHTML = `<div class="mapwrap"><div id="mapEl"></div></div><div class="map-attr"></div>
         <div class="map-ctl"><button id="mSat" aria-label="Map style">${ic('layersMap')}</button><button id="mFit" aria-label="Show all places">${ic('fit')}</button></div>
         <div class="msheet"><div class="grab" id="mGrab"><i></i></div><div class="ms-body"></div></div>`;
       const mapEl = $('#mapEl', win), sheet = $('.msheet', win), body = $('.ms-body', win), attr = $('.map-attr', win);
       const H = win.offsetHeight, TOP = IOS.h.$('#statusbar').offsetHeight || 59;
       const det = { s: 150, m: Math.round(H * .46), l: H - TOP - 24 };
-      let cur = 'm', sel = null, sat = false, map = null, tiles = null; const markers = {};
+      let cur = 'm', sel = null, sat = true, map = null; const markers = {};
       const ok = new Set(IOS.photos().map(p => p.id));
       const pPhotos = pl => pl.photos.map(IOS.photo).filter(p => p && ok.has(p.id));
 
       /* ----- map ----- */
       const pinHTML = pl => `<div class="pin k-${pl.kind}"><div class="bub">${ic(KIND[pl.kind] || 'star')}</div></div>`;
-      if (window.L) {
-        map = L.map(mapEl, { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 2, worldCopyJump: true }).setView([15, -70], 3);
-        const setTiles = () => { if (tiles) map.removeLayer(tiles); tiles = L.tileLayer(sat ? SAT : STD, { maxZoom: 19, subdomains: 'abcd', crossOrigin: true }).addTo(map); attr.textContent = sat ? 'Imagery © Esri' : '© OpenStreetMap contributors © CARTO'; };
-        setTiles(); win._setTiles = setTiles;
-        D.PLACES.forEach(pl => {
-          const m = L.marker(pl.coords, { icon: L.divIcon({ className: '', html: pinHTML(pl), iconSize: [34, 44], iconAnchor: [17, 44] }), keyboard: false }).addTo(map);
-          m.on('click', () => selectPlace(pl.id)); markers[pl.id] = m;
-        });
-      } else {
+      const ATTR_SAT = 'Imagery © Esri, Maxar, Earthstar Geographics', ATTR_STD = 'Map © Esri, HERE, Garmin, OpenStreetMap contributors';
+      if (window.maplibregl) {
+        try {
+          map = new maplibregl.Map({
+            container: mapEl, attributionControl: false, center: [-60, 22], zoom: 1.15, maxPitch: 60,
+            style: {
+              version: 8, projection: { type: 'globe' },
+              sources: {
+                sat: { type: 'raster', tiles: [ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18 },
+                std: { type: 'raster', tiles: [ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18 }
+              },
+              layers: [{ id: 'std', type: 'raster', source: 'std', layout: { visibility: 'none' } }, { id: 'sat', type: 'raster', source: 'sat' }]
+            }
+          });
+          attr.textContent = ATTR_SAT;
+          map.jumpTo({ center: [-60, 22], zoom: 1.15, padding: { bottom: det.m, top: TOP } });
+          D.PLACES.forEach(pl => {
+            const e = document.createElement('div'); e.style.cssText = 'width:34px;height:44px;cursor:pointer';
+            e.innerHTML = pinHTML(pl); e.setAttribute('role', 'button'); e.setAttribute('aria-label', pl.name);
+            e.addEventListener('click', ev => { ev.stopPropagation(); selectPlace(pl.id); });
+            markers[pl.id] = new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([pl.coords[1], pl.coords[0]]).addTo(map);
+          });
+        } catch (err) { map = null; Object.keys(markers).forEach(k => delete markers[k]); buildFallback(); }
+      } else buildFallback();
+      function buildFallback() {
         mapEl.className = 'map-fallback';
         mapEl.innerHTML = `<div class="fb-note">Map tiles need an internet connection</div>` + D.PLACES.map(pl => {
           const x = ((pl.coords[1] + 180) / 360) * 100, y = ((75 - pl.coords[0]) / 135) * 100;
@@ -371,12 +386,12 @@
         on(mapEl, 'click', '.fb-pin', (e, b) => selectPlace(b.dataset.id));
         attr.textContent = '';
       }
+      const pinEl = id => (markers[id] ? $('.pin', markers[id].getElement()) : $(`.fb-pin[data-id="${id}"] .pin`, mapEl));
+      const setSel = id => D.PLACES.forEach(p => { const e = pinEl(p.id); e && e.classList.toggle('sel', p.id === id); });
       const fitAll = (anim = true) => {
         if (!map) return;
-        const b = L.latLngBounds(D.PLACES.map(p => p.coords));
-        map.fitBounds(b, { paddingTopLeft: [40, TOP + 50], paddingBottomRight: [40, det.m + 20], maxZoom: 4, animate: anim });
+        map.flyTo({ center: [-60, 22], zoom: 1.15, padding: { bottom: det.m, top: TOP }, duration: anim ? 2200 : 0, essential: true });
       };
-      setTimeout(() => { if (map) { map.invalidateSize(); fitAll(false); } }, 30);
 
       /* ----- sheet ----- */
       function setDet(k, anim = true) {
@@ -398,8 +413,7 @@
 
       /* ----- list view ----- */
       function showList() {
-        sel = null; Object.values(markers).forEach(m => { const p = m._icon && $('.pin', m._icon); p && p.classList.remove('sel'); });
-        $$('.fb-pin .pin', mapEl).forEach(p => p.classList.remove('sel'));
+        sel = null; setSel(null);
         body.innerHTML = `<div class="ms-head"><label class="searchfield" style="margin-bottom:10px">${ic('search')}<input type="search" placeholder="Search Maps" aria-label="Search Maps"></label></div><div class="ms-scroll"><div class="sect-h" style="padding-top:4px">My Places</div><div class="rows"></div></div>`;
         const rows = $('.rows', body), inp = $('input', body);
         const draw = q => {
@@ -416,8 +430,7 @@
       /* ----- place card ----- */
       function selectPlace(id) {
         const i = D.PLACES.findIndex(p => p.id === id); if (i < 0) return; const pl = D.PLACES[i]; sel = id;
-        Object.entries(markers).forEach(([k, m]) => { const p = m._icon && $('.pin', m._icon); p && p.classList.toggle('sel', k === id); });
-        $$('.fb-pin .pin', mapEl).forEach(p => p.classList.remove('sel')); const fb = $(`.fb-pin[data-id="${id}"] .pin`, mapEl); fb && fb.classList.add('sel');
+        setSel(id);
         const photos = pPhotos(pl);
         body.innerHTML = `<div class="pc-head"><div style="flex:1;min-width:0"><h2>${esc(pl.name)}</h2><p>${esc(pl.subtitle)}</p></div>
             <div class="pc-nav"><button data-a="prev" aria-label="Previous place">${ic('chevL')}</button><button data-a="next" aria-label="Next place">${ic('chevR')}</button><button data-a="close" aria-label="Close">${ic('xmark')}</button></div></div>
@@ -428,11 +441,7 @@
             <div class="pc-meta"><div class="cell"><div class="grow">Photos</div><span class="val">${photos.length}</span></div>${pl.date ? `<div class="cell"><div class="grow">When</div><span class="val">${esc(fmtDate(pl.date) || pl.date)}</span></div>` : ''}<div class="cell"><div class="grow">Coordinates</div><span class="val" style="font-size:15px">${pl.coords[0].toFixed(2)}°, ${pl.coords[1].toFixed(2)}°</span></div></div>
           </div>`;
         setDet(cur === 'l' ? 'm' : (cur === 's' ? 'm' : cur));
-        if (map) {
-          const z = pl.zoom || 6, off = det.m / 2 - 24;
-          const tgt = map.unproject(map.project(pl.coords, z).add([0, off]), z);
-          map.flyTo(tgt, z, { duration: 1.1 });
-        }
+        if (map) map.flyTo({ center: [pl.coords[1], pl.coords[0]], zoom: pl.zoom || 6, padding: { bottom: det.m, top: TOP }, duration: 3200, curve: 1.5, essential: true });
       }
       /* delegated once (not per selection) */
       on(body, 'click', '[data-a]', (e, b) => {
@@ -448,12 +457,16 @@
         openViewer(win, pPhotos(pl), +t.dataset.k, { from: t, backLabel: pl.name });
       });
 
-      $('#mSat', win).addEventListener('click', e => { sat = !sat; e.currentTarget.classList.toggle('on', sat); win._setTiles && win._setTiles(); });
+      $('#mSat', win).classList.add('on');
+      $('#mSat', win).addEventListener('click', e => {
+        sat = !sat; e.currentTarget.classList.toggle('on', sat); attr.textContent = map ? (sat ? ATTR_SAT : ATTR_STD) : '';
+        if (map) { map.setLayoutProperty('sat', 'visibility', sat ? 'visible' : 'none'); map.setLayoutProperty('std', 'visibility', sat ? 'none' : 'visible'); }
+      });
       $('#mFit', win).addEventListener('click', () => { if (sel) { showList(); } fitAll(); });
       showList();
       if (args && args.place) setTimeout(() => selectPlace(args.place), 200);
       return {
-        onOpen() { map && map.invalidateSize(); },
+        onOpen() { map && map.resize(); },
         onClose() { map && map.remove(); }
       };
     },
@@ -471,7 +484,14 @@
     load() {
       const t = this.queue[this.idx]; this.track = t; this.pos = 0;
       if (this.audio) { this.audio.pause(); this.audio = null; }
-      if (t && t.audio) { const a = new Audio(t.audio); a.volume = this.vol; a.addEventListener('ended', () => this.next(true)); a.addEventListener('loadedmetadata', () => { if (isFinite(a.duration)) t.duration = Math.round(a.duration); }); this.audio = a; }
+      if (t && t.audio) this.attach(t);
+      else if (t) IOS.trackMeta(t).then(() => { if (this.track === t && t.audio && !this.audio) { this.attach(t); if (this.playing) this.audio.play().catch(() => { }); this.emit(); } });
+    },
+    attach(t) {
+      const a = new Audio(t.audio); a.volume = this.vol; this.audio = a;
+      a.addEventListener('ended', () => { if (this.audio === a) this.next(true); });
+      a.addEventListener('loadedmetadata', () => { if (isFinite(a.duration)) t.duration = Math.round(a.duration); if (this.pos > .5) a.currentTime = this.pos; this.emit('tick'); });
+      a.addEventListener('error', () => { if (this.audio === a) this.audio = null; });
     },
     resume() { if (!this.track) return; this.playing = true; if (this.audio) this.audio.play().catch(() => { }); clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 250); this.emit(); },
     pause() { this.playing = false; if (this.audio) this.audio.pause(); clearInterval(this.timer); this.emit(); },
@@ -479,7 +499,7 @@
     tick() {
       if (!this.playing) return;
       if (this.audio) this.pos = this.audio.currentTime; else this.pos += .25;
-      if (this.pos >= this.track.duration) { this.next(true); return; }
+      if (!this.audio && this.pos >= this.track.duration) { this.next(true); return; }
       this.emit('tick');
     },
     next(auto) {
@@ -496,8 +516,27 @@
     setVol(v) { this.vol = clamp(v, 0, 1); if (this.audio) this.audio.volume = this.vol; this.emit('tick'); }
   };
 
-  const art = (t, size, extra = '') => `<span class="art" style="--c1:${t.c1};--c2:${t.c2};width:${size}px;height:${size}px;${extra}">${ic('note')}${t.id ? `<img class="cov" src="assets/covers/${t.id}.jpg" alt="" loading="lazy" onerror="IOS.imgFix(this)">` : ''}</span>`;
-  const plArt = (p, size, extra = '') => art({ c1: p.c1, c2: p.c2, id: p.id }, size, extra);
+  const art = (t, size, extra = '') => {
+    const tid = t.tid || t.id, cv = t.cover || ((trackById(tid) || {}).cover);
+    return `<span class="art" data-tid="${esc(tid || '')}" style="--c1:${t.c1};--c2:${t.c2};width:${size}px;height:${size}px;${extra}">${ic('note')}${cv ? `<img class="cov rem" src="${esc(cv)}" alt="" onerror="this.remove()">` : ''}${t.id ? `<img class="cov loc" src="assets/covers/${t.id}.jpg" alt="" loading="lazy" onerror="IOS.imgFix(this)">` : ''}</span>`;
+  };
+  const plArt = (p, size, extra = '') => art({ c1: p.c1, c2: p.c2, id: p.id, tid: p.tracks[0] }, size, extra);
+  /* Real album art + 30-second previews, looked up from Apple's free iTunes Search API. A file in assets/covers/ always wins. */
+  const baseTitle = t => t.title.replace(/\s+-\s+(Original Mix|Live|\d{4} Remaster|Remaster.*)$/i, '');
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const applyCover = t => { if (!t.cover) return; $$(`.art[data-tid="${t.id}"]`).forEach(a => { if (!$('.cov.rem', a)) a.insertAdjacentHTML('beforeend', `<img class="cov rem" src="${esc(t.cover)}" alt="" onerror="this.remove()">`); }); };
+  IOS.trackMeta = t => t._meta || (t._meta = new Promise(res => {
+    const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 7000);
+    fetch('https://itunes.apple.com/search?entity=song&limit=8&term=' + encodeURIComponent(baseTitle(t) + ' ' + t.artist), { signal: ctrl.signal })
+      .then(r => r.json()).then(j => {
+        clearTimeout(to);
+        const rs = (j.results || []).filter(x => norm(x.artistName).includes(norm(t.artist).slice(0, 6)));
+        const hit = rs.find(x => norm(x.trackName).includes(norm(baseTitle(t)).slice(0, 6))) || rs[0];
+        if (hit) { if (!t.cover && hit.artworkUrl100) t.cover = hit.artworkUrl100.replace('100x100bb', '600x600bb'); if (!t.audio && hit.previewUrl) { t.audio = hit.previewUrl; t.previewed = true; } }
+        res(t);
+      }).catch(() => res(t));
+  }));
+  setTimeout(() => D.TRACKS.forEach(t => IOS.trackMeta(t).then(applyCover)), 400);
   const spotifyUrl = t => t.url || 'https://open.spotify.com/search/' + encodeURIComponent(t.title + ' ' + t.artist);
 
   IOS.register({
@@ -524,7 +563,8 @@
         };
       }
       const listenNow = nav => ({
-        title: (() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; })(), backTitle: 'Home', pb: 160, build(pg) {
+        title: (() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; })(), backTitle: 'Home', pb: 160,
+        right: D.CONFIG.spotify ? [{ icon: 'person', label: 'My Spotify profile', cls: 'round', on: () => window.open(D.CONFIG.spotify, '_blank', 'noopener') }] : [], build(pg) {
           if (!lists.length && !tracks.length) { pg.add(emptyHTML); return; }
           pg.add(`<div class="h-row" style="padding-top:0"><h3>Jump back in</h3></div><div class="shelf">${lists.map(p => `<button data-pl="${p.id}">${plArt(p, 158)}<b>${esc(p.name)}</b><small>${esc(p.desc)}</small></button>`).join('')}</div>
             <div class="h-row"><h3>Liked Songs</h3></div><div>${rows(tracks)}</div>`);
@@ -535,9 +575,11 @@
       const library = nav => ({
         title: 'Your Library', pb: 160, build(pg) {
           const entries = [['Playlists', 'playlists', 'libNote'], ['Artists', 'artists', 'person'], ['Albums', 'albums', 'albums'], ['Liked Songs', 'songs', 'heartFill']];
+          if (D.CONFIG.spotify) entries.push(['Chi-Chi on Spotify', 'profile', 'person']);
           pg.add(`<div class="group" style="background:none;margin-top:6px">${entries.map(([n, k, i]) => `<button class="cell ico" data-k="${k}" style="padding-left:20px"><span style="color:var(--tint);width:30px">${ic(i, 26)}</span><div class="grow" style="font-size:20px">${n}</div><span class="chev">${ic('chevR')}</span></button>`).join('')}</div>`);
           pg.on('click', '[data-k]', (e, b) => {
             const k = b.dataset.k;
+            if (k === 'profile') { window.open(D.CONFIG.spotify, '_blank', 'noopener'); return; }
             if (k === 'songs') nav.push(songsPage('Liked Songs', tracks));
             if (k === 'playlists') nav.push({ title: 'Playlists', pb: 160, build(p2) { p2.add(`<div style="padding-top:6px">${lists.map(p => `<button class="trow" data-pl="${p.id}">${plArt(p, 52)}<span class="tt"><b>${esc(p.name)}</b><small>${esc(p.desc)}</small></span></button>`).join('')}</div>`); p2.on('click', '[data-pl]', (e2, b2) => nav.push(playlistPage(lists.find(p => p.id === b2.dataset.pl)))); } });
             if (k === 'artists' || k === 'albums') {
@@ -587,7 +629,7 @@
           <div class="np-meta"><div class="mm"><b></b><small></small></div></div>
           <div class="scrub"><div class="bar"><div class="fill"></div></div><div class="times"><span class="t0">0:00</span><span class="t1">-0:00</span></div></div>
           <div class="np-ctl"><button class="sm" data-a="shuf" aria-label="Shuffle">${ic('shuffle')}</button><button data-a="prev" aria-label="Previous">${ic('back')}</button><button class="big" data-a="pp" aria-label="Play or pause"></button><button data-a="next" aria-label="Next">${ic('fwd')}</button><button class="sm" data-a="rep" aria-label="Repeat">${ic('repeat')}</button></div>
-          <div class="vol">${ic('speaker', 16)}<div class="bar"><div class="fill"></div></div>${ic('speakerWave', 16)}</div><a class="np-open" target="_blank" rel="noopener">Open in Spotify</a></div>`);
+          <div class="vol">${ic('speaker', 16)}<div class="bar"><div class="fill"></div></div>${ic('speakerWave', 16)}</div><span class="np-note"></span><a class="np-open" target="_blank" rel="noopener">Open in Spotify</a></div>`);
         win.append(np); void np.offsetWidth; np.classList.add('on');
         IOS.setTone(win, 'light'); renderNP();
         on(np, 'click', '[data-a]', (e, b) => { const a = b.dataset.a; if (a === 'pp') player.toggle(); if (a === 'prev') player.prev(); if (a === 'next') player.next(); if (a === 'shuf') { player.shuffle = !player.shuffle; renderNP(); } if (a === 'rep') { player.repeat = !player.repeat; renderNP(); } });
@@ -614,7 +656,7 @@
         np.style.setProperty('--c1', t.c1); np.style.setProperty('--c2', t.c2);
         $('.npart', np).innerHTML = art(t, 400, 'width:100%;height:auto;aspect-ratio:1');
         np.classList.toggle('paused', !player.playing);
-        $('.np-open', np).href = spotifyUrl(t); $('.np-meta b', np).textContent = t.title; $('.np-meta small', np).textContent = t.artist;
+        $('.np-open', np).href = spotifyUrl(t); $('.np-note', np).textContent = player.audio && t.previewed ? '30-second preview' : ''; $('.np-meta b', np).textContent = t.title; $('.np-meta small', np).textContent = t.artist;
         $('[data-a=pp]', np).innerHTML = ic(player.playing ? 'pause' : 'play');
         $('[data-a=shuf]', np).classList.toggle('on', player.shuffle); $('[data-a=rep]', np).classList.toggle('on', player.repeat);
         tickNP();

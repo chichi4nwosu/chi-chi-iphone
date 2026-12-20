@@ -3,7 +3,7 @@
 A personal website built to feel like picking up an iPhone: lock screen, home screen, and a set of working apps. Plain HTML, CSS and JavaScript. No build step.
 
 ## Run it
-Open `index.html` in a browser. (Maps needs an internet connection for map tiles; everything else works offline.)
+Open `index.html` in a browser. (Maps needs an internet connection to draw the globe; everything else works offline.)
 
 ## Where everything lives
 | File | What it does |
@@ -44,12 +44,18 @@ Add to `PROJECTS` (set `kind` to `Engineering`, `Software` or `Research`). `gith
 - **Music:** edit `TRACKS` / `PLAYLISTS`. Add `audio: 'assets/music/clip.mp3'` to a track to make it play real sound.
 - **Books, Notes, Calendar, Files:** edit `BOOKS`, `NOTES`, `EVENTS`, `FOLDERS`. For a downloadable resume, put it in `assets/files/` and set its `url`.
 
-## Album covers & Spotify links
+## Album covers, previews & Spotify
+- **Covers and 30-second previews are automatic.** The Spotify app looks each song up on Apple's free iTunes Search API, so real album art appears and the player plays a real 30-second preview. This needs internet and works from any site (including GitHub Pages).
+- **Your own cover always wins:** save one as `assets/covers/<song id>.jpg` (see the ids in `js/data.js`).
+- **Your profile:** `spotify` in `CONFIG` powers the profile button in the Spotify app, the Safari favorite, and your contact card.
+- Full songs can't play on a public site (Spotify only streams full tracks to logged-in Premium users), so the player's **Open in Spotify** button is how visitors hear the whole thing.
+
+## Album covers & Spotify links (manual)
 - **Covers:** screenshot or crop a square album cover and save it as `assets/covers/<song id>.jpg`. The id is the first value in each `T('black', …)` line in `js/data.js` (for example `black.jpg`, `jamba.jpg`, `say-it-aint-so.jpg`). It shows up automatically in lists, the mini player and the big player.
 - **Links:** every song has an **Open in Spotify** button in the player. By default it searches Spotify for that song. For an exact link, in Spotify choose Share → Copy Song Link, then add `url: 'https://open.spotify.com/track/…'` inside that song's `T(…)` options.
 
 ## 5. Placeholders
-Songs, books, notes, events and files ship as **placeholders** (`placeholder: true`) so you can see where things go. Nothing about you was invented. Replace them with real content and delete that line. Before publishing, set `showPlaceholders: false` in `CONFIG` to hide any leftovers, and any photo whose file is missing.
+Nothing on the phone is placeholder content anymore. `showPlaceholders` is set to `false`; if you ever add a new item with `placeholder: true`, it stays hidden until you remove that line. Photos whose file is missing are hidden too.
 
 ## Deploy to GitHub Pages
 1. Upload the **contents** of this folder to your repository (not the ZIP itself).
@@ -62,8 +68,11 @@ Songs, books, notes, events and files ship as **placeholders** (`placeholder: tr
 - Settings has working Dark Mode, Wallpapers and Airplane Mode; choices are saved in the visitor's own browser.
 
 ## Notes
-- The map uses Leaflet with CARTO/OpenStreetMap tiles (Esri for satellite). If those can't load, Maps falls back to a simple pin board.
+- Maps is a 3D globe built with MapLibre GL and free Esri satellite/street tiles (no API key). Tap a place and the globe flies to it. If WebGL or the internet isn't available, Maps falls back to a simple pin board.
 - Inter (Google Fonts) stands in for Apple's SF Pro on non-Apple devices; Apple devices use the real thing.
 - This is an homage to the iOS look, not affiliated with Apple.
 
 - Photo filenames are forgiving: if `photo.JPG` is listed but you uploaded `photo.jpg` (or vice versa), the site finds it anyway.
+
+## Resume
+Save your resume as `assets/files/Resume.pdf` (exact name). It opens from Files → Resume. To update it later, replace that file and keep the same name.

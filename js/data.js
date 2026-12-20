@@ -12,7 +12,7 @@
 window.DATA = (function () {
 
   const CONFIG = {
-    showPlaceholders: true,       // ← flip to false before publishing
+    showPlaceholders: false,      // true shows any leftover placeholder items; keep false when published
     ownerName: 'Chinualumogu Nwosu',
     nickname: 'Chi-Chi',
     deviceName: 'Chi-Chi’s iPhone',
@@ -22,7 +22,9 @@ window.DATA = (function () {
     // Leave any of these as '' and that button simply won't appear.
     email: 'chi.wospilot@gmail.com',
     linkedin: 'https://www.linkedin.com/in/chinualumogu-nwosu-35a80227a',
-    github: 'https://github.com/chichi4nwosu'
+    github: 'https://github.com/chichi4nwosu',
+    spotify: 'https://open.spotify.com/user/u9o2ftvgftuucp4tnw4wx8d8y',
+    instagram: 'https://www.instagram.com/chi_chi.nwosu/'
   };
 
   /* ---------------------------------------------------------------
@@ -44,9 +46,13 @@ window.DATA = (function () {
     P('ut-austin-03', 'ut-austin-03.JPG', 'Austin', 'Austin, Texas', ['Austin']),
     P('campus-01', 'campus-01.JPG', 'Campus', 'The University of Texas at Austin', ['Austin']),
     P('campus-02', 'campus-02.JPG', 'Campus', 'The University of Texas at Austin', ['Austin']),
-    P('terry-01', 'terry-01.jpg', 'Terry', '', ['Terry Scholars']),
-    P('terry-02', 'terry-02.jpg', 'Terry', '', ['Terry Scholars']),
-    P('terry-03', 'terry-03.jpg', 'Terry', '', ['Terry Scholars']),
+    P('terry-01', 'terry-01.jpg', 'Terry Scholars', '', ['Honors', 'Terry Scholars']),
+    P('terry-02', 'terry-02.jpg', 'Terry Scholars', '', ['Honors', 'Terry Scholars']),
+    P('terry-03', 'terry-03.jpg', 'Terry Scholars', '', ['Honors', 'Terry Scholars']),
+    P('coke-01', 'coke-01.jpg', 'Coca-Cola Scholars', 'Atlanta, Georgia', ['Honors', 'Coca-Cola Scholars']),
+    P('coke-02', 'coke-02.jpg', 'Coca-Cola Scholars', 'Atlanta, Georgia', ['Honors', 'Coca-Cola Scholars']),
+    P('coke-03', 'coke-03.jpg', 'Coca-Cola Scholars', 'Atlanta, Georgia', ['Honors', 'Coca-Cola Scholars']),
+    P('tusc', 'tusc.jpg', 'NSF REU Research Poster', 'Tuscaloosa, Alabama', ['Research']),
     P('eng-01', 'eng.jpg', 'Engineering', '', ['Engineering']),
     P('eng-02', 'eng.JPEG', 'Engineering', '', ['Engineering']),
     P('brazil-01', 'brazil-01.jpg', 'Brazil', 'Brazil', ['Travel']),
@@ -99,8 +105,12 @@ window.DATA = (function () {
       photos: ['brazil-01', 'brazil-02', 'brazil-03', 'brazil-04', 'brazil-05', 'brazil-06', 'brazil-07'] },
     { id: 'tuscaloosa', name: 'Tuscaloosa, Alabama', subtitle: 'NSF REU · Summer 2026', kind: 'school',
       coords: [33.2098, -87.5692], zoom: 10, date: '2026-05-01',
-      description: 'Undergraduate researcher through the National Science Foundation REU (May – July 2026), studying the security and resilience of vehicle perception systems.',
-      photos: [] }
+      description: 'My National Science Foundation REU (May – July 2026), researching the security and resilience of vehicle perception systems. This is my research poster.',
+      photos: ['tusc'] },
+    { id: 'atlanta', name: 'Atlanta, Georgia', subtitle: 'Coca-Cola Scholars', kind: 'school',
+      coords: [33.749, -84.388], zoom: 10, date: '',
+      description: 'Honored as a Coca-Cola Scholar.',
+      photos: ['coke-01', 'coke-02', 'coke-03'] }
   ];
 
   /* ---------------------------------------------------------------
@@ -120,17 +130,22 @@ window.DATA = (function () {
       highlights: ['Build the Raspberry Pi–based prototype that pairs a camera with a thermal sensor.',
         'Interface the sensor hardware with the Raspberry Pi.',
         'Collect and prepare image and thermal data for activity-recognition experiments.'],
-      github: GH, demo: '', screenshots: [] },
-    { id: 'adversarial-patches', name: 'Adversarial Patches vs. Traffic-Light Detectors', subtitle: 'NSF REU · Tuscaloosa, AL',
+      github: 'https://github.com/amirmira1701/StoveSense', demo: '', screenshots: [] },
+    { id: 'adversarial-patches', name: 'Adversarial Patch Attacks & Defenses for Traffic-Light Classification', subtitle: 'NSF REU · University of Alabama',
       kind: 'Research', featured: false,
-      org: 'National Science Foundation REU', role: 'Undergraduate Researcher', dates: 'May 2026 – Jul 2026',
+      org: 'National Science Foundation REU · University of Alabama', role: 'Undergraduate Researcher', dates: 'May 2026 – Jul 2026',
+      mentors: 'Sumaiya Tasneem, Dr. Ahmad Alsharif', funding: 'NSF Grant No. 2244371',
       icon: { c1: '#a29bfe', c2: '#6c5ce7', glyph: 'flask' },
-      tags: ['YOLOv8', 'Adversarial ML', 'Python', 'Computer vision'],
-      description: 'Research on the security and resilience of vehicle perception systems, testing how adversarial patches affect traffic-light detection.',
-      highlights: ['Trained YOLOv8 traffic-light detectors on the LISA and BSTLD datasets.',
-        'Generated white-box universal adversarial patches using gradient-based optimization in Python and evaluated their effect on detection.',
-        'Presented findings on vulnerabilities in connected infrastructure to faculty and research peers.'],
-      github: GH, demo: '', screenshots: [] },
+      tags: ['YOLOv8', 'Adversarial ML', 'EOT patches', 'Python', 'BSTLD', 'LISA'],
+      facts: [{ l: 'Accuracy under attack', v: '95.8% → 23.9%', s: 'BSTLD' }, { l: 'Attack success', v: '72.9% → 19.6%', s: 'TMR with defense' }],
+      description: 'Can a printable sticker trick a traffic-light classifier into reading red as green? This research tested universal adversarial patches against YOLOv8 traffic-light models, then tested whether adversarial training can defend against them.',
+      highlights: ['Trained YOLOv8m (COCO-pretrained) separately on the LISA (US) and BSTLD (EU) dashcam datasets.',
+        'Built a white-box universal patch (125 × 125 px, targeted red → green) using 20-step PGD under Expectation over Transformation: random rotation, brightness, translation, and scale.',
+        'The patch cut classification accuracy from 95.8% to 23.9% on BSTLD and from 96.4% to 24.5% on LISA.',
+        'Adversarial training reduced the targeted misclassification rate from 72.9% to 19.6% (BSTLD) and from 70.8% to 18.3% (LISA).',
+        'Presented the findings as a research poster to faculty and research peers.'],
+      poster: 'assets/files/REU_Research_Poster.pdf',
+      github: 'https://github.com/chichi4nwosu/traffic-light-adversarial-defense', demo: '', screenshots: [] },
     { id: 'v2g', name: 'Vehicle-to-Grid Systems Research', subtitle: 'Electric school bus networks',
       kind: 'Research', featured: false,
       org: 'UT Austin', role: 'Undergraduate Research Assistant (Dr. Javad Mohammadi)', dates: 'Sep 2025 – Sep 2026',
@@ -138,7 +153,7 @@ window.DATA = (function () {
       tags: ['Vehicle-to-Grid', 'Energy systems', 'Research'],
       description: 'Research on how Vehicle-to-Grid systems can be deployed within electric school bus networks.',
       highlights: ['Contributed to research on the deployability of Vehicle-to-Grid systems within electric school bus networks.'],
-      github: GH, demo: '', screenshots: [] },
+      github: '', demo: '', screenshots: [] },
     { id: 'well-log', name: 'Physics-Guided Well-Log Imputation', subtitle: '2026 Energy AI Hackathon',
       kind: 'Software', featured: false,
       org: 'Hildebrand Dept. of Petroleum and Geosystems Engineering, UT Austin', role: 'Hackathon participant', dates: '2026',
@@ -147,7 +162,7 @@ window.DATA = (function () {
       description: 'A method for filling in missing well-log data that preserves what was actually measured and logs every value it fills in.',
       highlights: ['Developed a physics-guided imputation method for missing well-log data: compressional and shear velocity, porosity, and gamma ray.',
         'Preserves measured values and logs every filled value for auditability.'],
-      github: GH, demo: '', screenshots: [] },
+      github: '', demo: '', screenshots: [] },
     { id: 'watt-the-forty', name: 'Watt the Forty', subtitle: '2026 Switch Global Competition',
       kind: 'Engineering', featured: false,
       org: 'Switch Global Competition', role: 'Team project', dates: '2026',
@@ -155,7 +170,7 @@ window.DATA = (function () {
       tags: ['Energy innovation', 'Competition', 'Teamwork'],
       description: 'A team entry in a global energy-innovation competition sponsored by Enverus and Howard Energy Partners.',
       highlights: ['Advanced through Round 1 and Round 2 of the competition.'],
-      github: GH, demo: '', screenshots: [] },
+      github: 'https://github.com/chichi4nwosu/Watt-the-Frack', demo: '', screenshots: [] },
     { id: 'tiw', name: 'Texas Inventionworks Fabrication Lab', subtitle: '3D printing, laser cutting, and CNC',
       kind: 'Engineering', featured: false,
       org: 'Texas Inventionworks (TIW), UT Austin', role: 'Student Staff, Fabrication Lab', dates: 'Apr 2026 – Present',
@@ -165,7 +180,7 @@ window.DATA = (function () {
       highlights: ['Operate industrial 3D printers, laser cutters, and CNC machines to build engineering prototypes for student design projects.',
         'Turn CAD models into manufacturable parts by selecting materials and machine settings, then iterate on fit and function.',
         'Troubleshoot fabrication issues and guide students through design-for-manufacturing decisions.'],
-      github: GH, demo: '', screenshots: [] }
+      github: '', demo: '', screenshots: [] }
   ];
 
   /* ---------------------------------------------------------------
@@ -215,19 +230,38 @@ window.DATA = (function () {
   const BOOKS = [
     { id: 'b1', title: 'Things Fall Apart', author: 'Chinua Achebe', status: 'favorite', progress: 1, c1: '#d9822b', c2: '#7a2e0e', note: '' },
     { id: 'b2', title: 'Diary of a Wimpy Kid: Dog Days', author: 'Jeff Kinney', status: 'favorite', progress: 1, c1: '#f4d03f', c2: '#2e86c1', note: '' },
-    { id: 'b3', title: 'The Chronicles of Narnia', author: 'C.S. Lewis', status: 'favorite', progress: 1, c1: '#5dade2', c2: '#1b3a6b', note: '' }
+    { id: 'b3', title: 'The Chronicles of Narnia', author: 'C.S. Lewis', status: 'favorite', progress: 1, c1: '#5dade2', c2: '#1b3a6b', note: '' },
+    { id: 'b4', title: 'The Bible', author: 'Various authors', status: 'favorite', progress: 1, c1: '#2c2c34', c2: '#8a6d3b', note: '' },
+    { id: 'b5', title: 'Ace of Spades', author: 'Faridah Àbíké-Íyímídé', status: 'favorite', progress: 1, c1: '#e74c3c', c2: '#1c1c24', note: '' },
+    { id: 'b6', title: 'The Girl Who Fell Beneath the Sea', author: 'Axie Oh', status: 'favorite', progress: 1, c1: '#16a5a3', c2: '#2c3e8f', note: '' }
   ];
 
   /* FILES: each folder holds files. Add  url: 'assets/files/Resume.pdf'
      to make a file open for real. */
+  const REPO = (n, u) => ({ name: n, kind: 'GitHub repository', url: u });
   const FOLDERS = [
-    { id: 'resume',        name: 'Resume',        files: [ { name: 'Resume.pdf', kind: 'PDF Document', url: 'assets/files/Resume.pdf' } ] },
-    { id: 'engineering',   name: 'Engineering',   files: [ { name: 'Engineering coursework', kind: 'Folder note', url: '', placeholder: true } ] },
-    { id: 'research',      name: 'Research',      files: [ { name: 'StoveSense overview', kind: 'Document', url: '', placeholder: true } ] },
-    { id: 'projects',      name: 'Projects',      files: [ { name: 'Project portfolio', kind: 'PDF Document', url: '', placeholder: true } ] },
-    { id: 'scholarships',  name: 'Scholarships',  files: [ { name: 'Scholarships & awards', kind: 'Document', url: '', placeholder: true } ] },
-    { id: 'organizations', name: 'Organizations', files: [ { name: 'Student organizations', kind: 'Document', url: '', placeholder: true } ] },
-    { id: 'other',         name: 'Other',         files: [ { name: 'Other materials', kind: 'Document', url: '', placeholder: true } ] }
+    { id: 'resume', name: 'Resume', files: [ { name: 'Resume.pdf', kind: 'PDF Document', url: 'assets/files/Resume.pdf' } ] },
+    { id: 'engineering', name: 'Engineering', files: [
+      { name: 'ECE 316 · Digital Logic Design', kind: 'Coursework', desc: 'The University of Texas at Austin · Cockrell School of Engineering' },
+      { name: 'ECE 411 · Circuit Theory', kind: 'Coursework', desc: 'The University of Texas at Austin · Cockrell School of Engineering' },
+      { name: 'ECE 306 · Introduction to Computing', kind: 'Coursework', desc: 'LC-3 Assembly · The University of Texas at Austin' },
+      { name: 'ECE 319K · Introduction to Embedded Systems', kind: 'Coursework', desc: 'The University of Texas at Austin · Cockrell School of Engineering' } ] },
+    { id: 'research', name: 'Research', files: [
+      { name: 'REU Research Poster.pdf', kind: 'PDF Document', url: 'assets/files/REU_Research_Poster.pdf', desc: 'Adversarial Patch Attacks and Defenses for Traffic-Light Classification · NSF REU, University of Alabama' },
+      REPO('Traffic-light adversarial defense', 'https://github.com/chichi4nwosu/traffic-light-adversarial-defense'),
+      REPO('StoveSense', 'https://github.com/amirmira1701/StoveSense') ] },
+    { id: 'projects', name: 'Projects', files: [ REPO('Watt the Forty', 'https://github.com/chichi4nwosu/Watt-the-Frack') ] },
+    { id: 'scholarships', name: 'Scholarships', files: [
+      { name: 'Terry Scholar', kind: 'Honor' }, { name: 'Coca-Cola Scholar', kind: 'Honor' }, { name: 'CenterPoint Energy Scholar', kind: 'Honor' },
+      { name: 'Blacks at Microsoft Scholar', kind: 'Honor' }, { name: 'SWE Scholar', kind: 'Honor' }, { name: 'NASA High School Aerospace Scholar', kind: 'Honor' } ] },
+    { id: 'organizations', name: 'Organizations', files: [
+      { name: 'IEEE · Corporate Liaison', kind: 'UT Austin · Sep 2025 – Present', desc: 'Coordinate outreach to 40+ corporate partners for technical talks, workshops, and recruiting events serving 500+ members.' },
+      { name: 'NSBE · Memberships Chair', kind: 'UT Austin · Apr 2026 – Present', desc: 'Lead recruitment, onboarding, and retention for 250+ active members.' },
+      { name: 'Society of Women Engineers', kind: 'Organization' } ] },
+    { id: 'other', name: 'Other', files: [
+      { name: 'Engineering Extern · ConocoPhillips', kind: 'Experience' }, { name: 'Engineering Extern · Hewlett Packard Enterprise', kind: 'Experience' },
+      { name: 'Coding Coach · iCode Cypress', kind: 'Experience' }, { name: 'Adobe Student Ambassador', kind: 'Program' },
+      { name: 'Code2College', kind: 'Program' }, { name: 'MIT Lincoln Laboratory Cipher', kind: 'Program' } ] }
   ];
 
   /* NOTES: folder = one of NOTE_FOLDERS. body is an array of paragraphs. */
@@ -235,12 +269,26 @@ window.DATA = (function () {
   const NOTES = [
     { id: 'n1', folder: 'Reflections', title: 'A note to self', pinned: true, date: '',
       body: ['Stay curious. Make things. Ask better questions. Take the picture. Call home. Keep learning.'] },
-    { id: 'n2', folder: 'Goals', title: 'Goals', date: '', placeholder: true,
-      body: ['Write the goals you want visitors to see here.'] },
-    { id: 'n3', folder: 'Ideas', title: 'Ideas worth exploring', date: '', placeholder: true,
-      body: ['Sparks, sketches, and “what if” questions.'] },
-    { id: 'n4', folder: 'Quotes', title: 'Quotes I keep', date: '', placeholder: true,
-      body: ['Add a quote and who said it.'] },
+    { id: 'n2', folder: 'Goals', title: 'My goals', pinned: true, date: '',
+      body: ['Finish my B.S. in Electrical & Computer Engineering at UT Austin, with a minor in Business Foundations. Expected May 2029.',
+        'Find a way to keep learning ECE after I graduate. More classes, more research, more building.',
+        'Stay curious, keep making things, and keep the goal in sight.'] },
+    { id: 'n3', folder: 'Ideas', title: 'Toasters with legs', date: '',
+      body: ['What if toasters had legs?',
+        'When your bread is ready, the toaster walks over and hands it to you. No more waiting in the kitchen.'] },
+    { id: 'n8', folder: 'Ideas', title: 'Twerking: the new thing for 2027', date: '',
+      body: ['Let’s make twerking the new thing for 2027.',
+        'As in: “Oh, you’re twerking.”'] },
+    { id: 'n7', folder: 'Reflections', title: '2026', pinned: true, date: '',
+      body: ['2026 was a lot, in the best way. I got to do an NSF REU, work on StoveSense, help students build things at the Texas Inventionworks fab lab, serve in IEEE and NSBE, and compete in Switch Global.',
+        'I’m grateful for all of it, and I want to stay humble about it. None of it happened by myself, and none of it makes me done.',
+        'The easy trap is getting distracted by everything that’s shiny. The goal hasn’t changed: finish my ECE degree with the business minor, and keep learning.',
+        'Stay humble. Stay focused. Remember the goal.'] },
+    { id: 'n4', folder: 'Quotes', title: 'Quotes I keep', date: '',
+      body: ['“Proverbs are the palm-oil with which words are eaten.” — Chinua Achebe, Things Fall Apart',
+        '“Every day it gets a little easier.” — the jogging baboon, BoJack Horseman',
+        '“You have no enemies.” — Thors, Vinland Saga',
+        '“I’m gonna be King of the Pirates!” — Monkey D. Luffy, One Piece'] },
     { id: 'n5', folder: 'Project Notes', title: 'Tools I work with', date: '',
       body: ['Hardware & embedded: Raspberry Pi, Arduino, embedded C, LC-3 assembly, sensor integration (camera, thermal imaging).',
         'Digital design: Verilog, Vivado, combinational and sequential logic.',
@@ -275,6 +323,8 @@ window.DATA = (function () {
     { name: 'GitHub',   url: CONFIG.github,   color: '#24292f', mark: 'gh' },
     { name: 'LinkedIn', url: CONFIG.linkedin, color: '#0a66c2', mark: 'in' },
     { name: 'UT Austin', url: 'https://www.utexas.edu', color: '#bf5700', mark: 'UT' },
+    { name: 'Instagram', url: CONFIG.instagram, color: 'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)', mark: 'IG' },
+    { name: 'Spotify', url: CONFIG.spotify, color: '#1ed760', mark: '♪' },
     { name: 'UT ECE', url: 'https://www.ece.utexas.edu', color: '#8a3b00', mark: 'ECE' }
   ];
 

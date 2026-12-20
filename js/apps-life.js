@@ -28,12 +28,13 @@
       function detail(p) {
         return {
           mode: 'bare', title: p.name, threshold: 120, hideTabs: false, pb: 100, build(pg) {
-            const links = [p.demo && { t: 'Open Demo', u: p.demo }, p.github && { t: 'View Code', u: p.github }].filter(Boolean);
+            const links = [p.poster && { t: 'View Poster', u: p.poster }, p.demo && { t: 'Open Demo', u: p.demo }, p.github && { t: 'View Code', u: p.github }].filter(Boolean);
             const facts = [{ l: 'Category', v: p.kind, s: 'Project type' }];
             if (p.tags.length) facts.push({ l: 'Built with', v: p.tags[0], s: p.tags.length > 1 ? `+${p.tags.length - 1} more` : 'Technology' });
+            (p.facts || []).forEach(f => facts.push(f));
             if (p.github) facts.push({ l: 'Source', v: 'GitHub', s: 'Code available' });
             pg.add(`<div class="d-head">${icon(p, 118)}<div style="min-width:0"><h1>${esc(p.name)}</h1><p>${esc(p.subtitle)}</p>
-                <div class="acts">${links[0] ? `<a class="btn" style="height:30px;padding:0 20px" target="_blank" rel="noopener" href="${esc(links[0].u)}">${links[0].t === 'Open Demo' ? 'Open' : 'Code'}</a>` : `<span class="btn get" style="color:var(--label2)">Project</span>`}
+                <div class="acts">${links[0] ? `<a class="btn" style="height:30px;padding:0 20px" target="_blank" rel="noopener" href="${esc(links[0].u)}">${{ 'View Poster': 'Poster', 'Open Demo': 'Open', 'View Code': 'Code' }[links[0].t]}</a>` : `<span class="btn get" style="color:var(--label2)">Project</span>`}
                 <button class="btn gray" data-a="share" style="width:30px;height:30px;padding:0;border-radius:50%" aria-label="Share">${ic('share')}</button></div></div></div>
               <div class="facts">${facts.map(f => `<div class="fact"><small>${esc(f.l)}</small><b>${esc(f.v)}</b><span>${esc(f.s)}</span></div>`).join('')}</div>
               ${p.screenshots && p.screenshots.length ? `<div class="d-sec"><h3>Preview</h3></div><div class="shots">${p.screenshots.map(s => `<div class="ph" style="--c1:#c7d2de;--c2:#e9dccb"><img src="${esc(s)}" alt="" onerror="IOS.imgFix(this)"></div>`).join('')}</div>` : ''}
@@ -42,7 +43,7 @@
               <div class="d-sec"><h3>Technologies</h3><div class="chips">${p.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>
               <div class="d-sec" style="padding-bottom:6px"><h3>Information</h3></div>
               <div class="group"><div class="cell"><div class="grow">Category</div><span class="val">${esc(p.kind)}</span></div>
-                ${[['Role', p.role], ['Organization', p.org], ['When', p.dates]].filter(r => r[1]).map(r => `<div class="cell"><div class="grow">${r[0]}</div><span class="val" style="white-space:normal;text-align:right;max-width:62%;font-size:15px">${esc(r[1])}</span></div>`).join('')}
+                ${[['Role', p.role], ['Organization', p.org], ['Mentors', p.mentors], ['When', p.dates], ['Funding', p.funding]].filter(r => r[1]).map(r => `<div class="cell"><div class="grow">${r[0]}</div><span class="val" style="white-space:normal;text-align:right;max-width:62%;font-size:15px">${esc(r[1])}</span></div>`).join('')}
                 ${links.map(l => `<a class="cell" target="_blank" rel="noopener" href="${esc(l.u)}"><div class="grow" style="color:var(--tint)">${l.t}</div>${chev}</a>`).join('')}</div>
               ${p.placeholder ? `<p class="sect-f" style="margin-top:-14px">This is a placeholder — replace it in js/data.js.</p>` : ''}`);
             pg.on('click', '[data-a=share]', () => share(win, { title: p.name, text: p.subtitle, url: location.href }));
@@ -226,7 +227,8 @@
         return {
           mode: 'inline', title: f.name, build(pg) {
             pg.add(`<div class="quick"><div class="doc-big">${ic('doc')}</div><h2>${esc(f.name)}</h2><p>${esc(f.kind || 'Document')}</p>
-              ${f.url ? `<a class="btn wide" target="_blank" rel="noopener" href="${esc(f.url)}">Open</a>` : `<p>This file hasn’t been added yet. Put it in <b>assets/files</b> and set its <b>url</b> in js/data.js.</p>`}</div>`);
+              ${f.desc ? `<p>${esc(f.desc)}</p>` : ''}
+              ${f.url ? `<a class="btn wide" target="_blank" rel="noopener" href="${esc(f.url)}">Open</a>` : (f.placeholder ? `<p>This file hasn’t been added yet. Put it in <b>assets/files</b> and set its <b>url</b> in js/data.js.</p>` : '')}</div>`);
           }
         };
       }
@@ -395,6 +397,8 @@
       const links = [
         C.github && { name: 'GitHub', url: C.github, color: '#24292f', glyph: 'code' },
         C.linkedin && { name: 'LinkedIn', url: C.linkedin, color: '#0a66c2', glyph: 'person' },
+        C.instagram && { name: 'Instagram', url: C.instagram, color: 'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)', glyph: 'cam', text: 'instagram.com/chi_chi.nwosu' },
+        C.spotify && { name: 'Spotify', url: C.spotify, color: '#1ed760', glyph: 'note', text: 'open.spotify.com' },
         C.email && { name: 'Email', url: 'mailto:' + C.email, color: '#007aff', glyph: 'mail', text: C.email }
       ].filter(Boolean);
       const script = [
@@ -468,6 +472,7 @@
               { l: 'message', i: 'bubble', a: 'msg' },
               C.email && { l: 'mail', i: 'mail', h: 'mailto:' + C.email },
               C.linkedin && { l: 'linkedin', i: 'person', h: C.linkedin },
+              C.instagram && { l: 'instagram', i: 'cam', h: C.instagram },
               C.github && { l: 'github', i: 'code', h: C.github }
             ].filter(Boolean);
             pg.add(`<div class="card-head">${avatar(110, 42)}<h1>${esc(C.ownerName)}</h1><p>${esc(C.program)}<br>${esc(C.school)}</p></div>
@@ -476,9 +481,11 @@
                 <div class="cell field-cell"><div class="grow"><small>school</small>${esc(C.school)}</div></div>
                 <div class="cell field-cell"><div class="grow"><small>studying</small>${esc(C.program)}</div></div>
                 <div class="cell field-cell"><div class="grow"><small>from</small>${esc(C.hometown)}</div></div></div>
-              ${(C.email || C.linkedin || C.github) ? `<div class="group">
+              ${(C.email || C.linkedin || C.github || C.spotify || C.instagram) ? `<div class="group">
                 ${C.email ? `<a class="cell field-cell" href="mailto:${esc(C.email)}"><div class="grow"><small>email</small><span style="color:var(--tint)">${esc(C.email)}</span></div></a>` : ''}
                 ${C.linkedin ? `<a class="cell field-cell" ${ext(C.linkedin)}><div class="grow"><small>linkedin</small><span style="color:var(--tint)">${esc(C.linkedin.replace(/^https?:\/\/(www\.)?/, ''))}</span></div></a>` : ''}
+                ${C.instagram ? `<a class="cell field-cell" ${ext(C.instagram)}><div class="grow"><small>instagram</small><span style="color:var(--tint)">@chi_chi.nwosu</span></div></a>` : ''}
+                ${C.spotify ? `<a class="cell field-cell" ${ext(C.spotify)}><div class="grow"><small>spotify</small><span style="color:var(--tint)">open.spotify.com/user/…</span></div></a>` : ''}
                 ${C.github ? `<a class="cell field-cell" ${ext(C.github)}><div class="grow"><small>github</small><span style="color:var(--tint)">${esc(C.github.replace(/^https?:\/\/(www\.)?/, ''))}</span></div></a>` : ''}</div>` : ''}`);
             pg.on('click', '[data-a=msg]', () => IOS.open('messages'));
           }
