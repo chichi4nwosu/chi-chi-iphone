@@ -31,24 +31,64 @@ welcomeScreen.addEventListener('touchstart',e=>touchStartY=e.changedTouches[0].s
 welcomeScreen.addEventListener('touchend',e=>{if(touchStartY-e.changedTouches[0].screenY>35)unlock();},{passive:true});
 welcomeScreen.addEventListener('wheel',e=>{if(e.deltaY<0)unlock();},{passive:true});
 
+
+// Add your own images to assets/photos and update these paths/captions.
+// Keep filenames simple (for example, brazil-01.jpg).
+const photoItems = [
+  {src:'assets/photos/portrait-01.jpg', title:'A little bit of me', place:'Everyday moments', album:'People'},
+  {src:'assets/photos/ut-austin-01.jpg', title:'Hook ’em', place:'Austin, Texas', album:'Austin'},
+  {src:'assets/photos/brazil-01.jpg', title:'Brazil', place:'Brazil', album:'Travel'},
+  {src:'assets/photos/friends-01.jpg', title:'Good company', place:'People who make it special', album:'People'},
+  {src:'assets/photos/campus-01.jpg', title:'Campus days', place:'The University of Texas at Austin', album:'Austin'},
+  {src:'assets/photos/travel-01.jpg', title:'Somewhere new', place:'Travel memories', album:'Travel'},
+  {src:'assets/photos/engineering-01.jpg', title:'Making things', place:'Projects & engineering', album:'Life'},
+  {src:'assets/photos/life-01.jpg', title:'Little moments', place:'Life lately', album:'Life'},
+  {src:'assets/photos/brazil-02.jpg', title:'Out exploring', place:'Brazil', album:'Travel'}
+];
+const places = [
+  {id:'austin',name:'Austin, Texas',subtitle:'School, projects, and everyday life',symbol:'🤘',photos:[1,4]},
+  {id:'brazil',name:'Brazil',subtitle:'A place I got to experience',symbol:'🇧🇷',photos:[2,8]},
+  {id:'texas',name:'Texas',subtitle:'Home state',symbol:'⭐',photos:[1,7]}
+];
+let slideItems = photoItems;
+let slideIndex = 0;
+function photoMarkup(item,index){
+  return `<button class="photo-tile photo-button" data-photo-index="${index}" aria-label="Open ${item.title}"><img src="${item.src}" alt="${item.title}" loading="lazy"><span class="photo-fallback">${item.album==='Travel'?'✈':item.album==='Austin'?'🤘':'✦'}</span></button>`;
+}
+function photosHome(){
+  return `<div class="ios-large-title">Photos</div>
+    <div class="photos-toolbar"><span>Library</span><span class="photos-count">${photoItems.length} Photos</span></div>
+    <div class="photo-grid ios-photo-grid">${photoItems.map(photoMarkup).join('')}</div>
+    <div class="photos-tabbar"><span class="selected">▦<small>Library</small></span><span>◉<small>For You</small></span><span>▣<small>Albums</small></span><span>⌕<small>Search</small></span></div>`;
+}
+function mapsHome(){
+  return `<div class="ios-large-title">Maps</div>
+    <div class="maps-search">⌕ <span>Search Maps</span><span class="map-avatar">C</span></div>
+    <div class="map-panel real-map-panel"><div class="map-road road-one"></div><div class="map-road road-two"></div><div class="map-water"></div><span class="map-pin a"></span><span class="map-pin b"></span><span class="map-pin c"></span><div class="map-label label-a">Austin</div><div class="map-label label-b">Brazil</div></div>
+    <div class="maps-section-heading">Places in my story</div>
+    <p class="maps-subtitle">Tap a place to explore the memories.</p>
+    <div class="places-list">${places.map(place=>`<button class="place-row" data-place="${place.id}"><span class="place-symbol">${place.symbol}</span><span class="place-info"><strong>${place.name}</strong><small>${place.subtitle}</small></span><span class="place-arrow">›</span></button>`).join('')}</div>
+    <div class="maps-tabbar"><span class="selected">Explore</span><span>Library</span><span>Guides</span></div>`;
+}
+function showSlideshow(items,title,subtitle='',startIndex=0){
+  slideItems=items; slideIndex=startIndex; renderSlide(title,subtitle);
+}
+function renderSlide(title,subtitle=''){
+  const item=slideItems[slideIndex];
+  appContent.innerHTML=`<div class="slideshow-nav"><button class="text-action" data-action="slide-back">‹ ${title}</button><span>${slideIndex+1} of ${slideItems.length}</span></div>
+    <div class="slideshow-photo"><img src="${item.src}" alt="${item.title}"><span class="photo-fallback">${item.album==='Travel'?'✈':'✦'}</span><button class="slide-arrow prev" data-action="slide-prev" aria-label="Previous photo">‹</button><button class="slide-arrow next" data-action="slide-next" aria-label="Next photo">›</button></div>
+    <div class="slide-caption"><h2>${item.title}</h2><p>${item.place}</p>${subtitle?`<small>${subtitle}</small>`:''}</div>
+    <div class="slide-dots">${slideItems.map((_,i)=>`<button class="${i===slideIndex?'active':''}" data-slide-to="${i}" aria-label="Photo ${i+1}"></button>`).join('')}</div>`;
+  const img=appContent.querySelector('.slideshow-photo img');
+  img.addEventListener('error',()=>img.classList.add('image-missing'));
+}
+
 const apps = {
-  photos:{title:'Photos',html:`
-    <div class="hero-card"><h2>Library</h2><p>A few snapshots from the things that make life interesting. Replace these tiles with your own photos.</p></div>
-    <div class="photo-grid">
-      <div class="photo-tile">✦</div><div class="photo-tile">⌁</div><div class="photo-tile">☼</div>
-      <div class="photo-tile">⌖</div><div class="photo-tile">✿</div><div class="photo-tile">◌</div>
-      <div class="photo-tile">▧</div><div class="photo-tile">✧</div><div class="photo-tile">⌂</div>
-    </div>
-    <p class="muted" style="margin-top:12px">Trips · Campus · People · Little moments</p>`},
+  photos:{title:'Photos',html:photosHome()},
   camera:{title:'Camera',html:`
     <div class="camera-preview"><div><div class="camera-lens"></div>Camera roll coming into focus.</div></div>
     <p class="muted" style="margin-top:14px">Photography is one of the ways I pay attention to the world. This space can grow into a collection of favorite shots and camera gear.</p>`},
-  maps:{title:'Maps',html:`
-    <div class="map-panel"><span class="map-pin a"></span><span class="map-pin b"></span><span class="map-pin c"></span></div>
-    <div class="section-label">Places in my story</div>
-    <div class="row-card"><div class="row-icon">🤘</div><div class="row-copy"><strong>Austin, Texas</strong><small>School, projects, and everyday life</small></div><span class="chevron">›</span></div>
-    <div class="row-card"><div class="row-icon">🇧🇷</div><div class="row-copy"><strong>Brazil</strong><small>A place I've had the chance to visit</small></div><span class="chevron">›</span></div>
-    <div class="row-card"><div class="row-icon">📍</div><div class="row-copy"><strong>More places</strong><small>More pins and stories coming soon</small></div><span class="chevron">›</span></div>`},
+  maps:{title:'Maps',html:mapsHome()},
   music:{title:'Music',html:`
     <div class="hero-card"><div style="font-size:40px;margin-bottom:12px">♫</div><h2>On repeat</h2><p>A little soundtrack to the person behind the projects. Add your Spotify playlists and favorite artists here.</p><a class="link-button" href="https://open.spotify.com/" target="_blank" rel="noreferrer">Open Spotify ↗</a></div>
     <div class="section-label">The vibe</div><div class="row-card"><div class="row-icon">🎧</div><div class="row-copy"><strong>Currently listening</strong><small>Your current favorite goes here</small></div></div>`},
@@ -101,7 +141,8 @@ const apps = {
 
 function openApp(name){
   const app=apps[name]; if(!app)return;
-  currentApp=name; appTitle.textContent=app.title; appContent.innerHTML=app.html;
+  currentApp=name; appScreen.dataset.app=name; appTitle.textContent=app.title; appContent.innerHTML=typeof app.html==='function'?app.html():app.html;
+  appContent.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.classList.add('image-missing')));
   homeScreen.classList.add('hidden'); appScreen.classList.remove('hidden');
   document.getElementById('appTime').textContent=document.getElementById('statusTime').textContent;
   appContent.scrollTop=0;
@@ -110,6 +151,17 @@ function goHome(){
   appScreen.classList.add('hidden');homeScreen.classList.remove('hidden');currentApp=null;
 }
 document.querySelectorAll('[data-app]').forEach(btn=>btn.addEventListener('click',()=>openApp(btn.dataset.app)));
+appContent.addEventListener('click',e=>{
+  const photo=e.target.closest('[data-photo-index]');
+  if(photo){showSlideshow(photoItems, 'Library','',Number(photo.dataset.photoIndex));return;}
+  const placeButton=e.target.closest('[data-place]');
+  if(placeButton){const place=places.find(p=>p.id===placeButton.dataset.place);showSlideshow(place.photos.map(i=>photoItems[i]),place.name,place.subtitle);return;}
+  const action=e.target.closest('[data-action]')?.dataset.action;
+  if(action==='slide-back'){appContent.innerHTML=currentApp==='maps'?mapsHome():photosHome();appContent.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.classList.add('image-missing')));}
+  if(action==='slide-prev'){slideIndex=(slideIndex-1+slideItems.length)%slideItems.length;renderSlide(currentApp==='maps'?'Places':'Library');}
+  if(action==='slide-next'){slideIndex=(slideIndex+1)%slideItems.length;renderSlide(currentApp==='maps'?'Places':'Library');}
+  const dot=e.target.closest('[data-slide-to]');if(dot){slideIndex=Number(dot.dataset.slideTo);renderSlide(currentApp==='maps'?'Places':'Library');}
+});
 document.getElementById('backButton').addEventListener('click',goHome);
 document.querySelector('.home-indicator').addEventListener('click',goHome);
 document.getElementById('moreButton').addEventListener('click',()=>{});
@@ -121,8 +173,10 @@ const weekday=now.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase();
 document.getElementById('dateDay').textContent=weekday;
 document.getElementById('dateNumber').textContent=now.getDate();
 function updateClock(){
- const d=new Date();const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:false});
+ const d=new Date();const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
  document.getElementById('statusTime').textContent=t;
  document.getElementById('appTime').textContent=t;
+ const lockClock=document.getElementById('lockClock');if(lockClock)lockClock.textContent=t;
 }
+const lockDate=document.getElementById('lockDate');if(lockDate)lockDate.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
 updateClock();setInterval(updateClock,30000);
