@@ -1,30 +1,63 @@
 # Chi-Chi's iPhone
 
-A responsive personal website designed to feel like an iPhone: lock screen, home screen, app icons, Photos, Maps, and interactive place/photo slideshows.
+A personal website built to feel like picking up an iPhone: lock screen, home screen, and a set of working apps. Plain HTML, CSS and JavaScript. No build step.
 
-## Run locally
-Open `index.html` in a browser. No build step or dependencies are required.
+## Run it
+Open `index.html` in a browser. (Maps needs an internet connection for map tiles; everything else works offline.)
 
-## Add your photos
-Put your own photos in `assets/photos/` and use these exact filenames (or update the paths in `script.js`):
+## Where everything lives
+| File | What it does |
+|---|---|
+| `js/data.js` | **All your content.** Photos, places, projects, music, books, files, notes, calendar events, contact links. |
+| `js/core.js` | The "operating system": lock screen, home screen, app windows, navigation, gestures. |
+| `js/apps-media.js` | Photos, Camera, Maps, Music. |
+| `js/apps-life.js` | Projects, Safari, Books, Files, Notes, Calendar, Messages, Contacts, Settings. |
+| `js/icons.js` | App icons and symbols (SVG). |
+| `styles.css` | All styling. |
 
-- `portrait-01.jpg` — a photo of you for the Photos grid
-- `ut-austin-01.jpg` — UT Austin / Austin
-- `brazil-01.jpg` and `brazil-02.jpg` — Brazil memories
-- `friends-01.jpg` — friends / people
-- `campus-01.jpg` — campus
-- `travel-01.jpg` — another trip
-- `engineering-01.jpg` — a project / engineering photo
-- `life-01.jpg` — an everyday moment
+You should only ever need to edit `js/data.js`.
 
-The image slots show soft placeholders until you add the files. Use JPG, PNG, or WebP; if you use another extension, update the matching `src` in `script.js`.
+## 1. Add your photos
+1. Put optimized JPG/WebP files in `assets/photos/` (about 1600px on the long edge, under ~400 KB each is plenty).
+2. Add or edit an entry in `PHOTOS` in `js/data.js`:
+   ```js
+   { id: 'brazil-03', src: 'assets/photos/brazil-03.jpg', title: 'Sunset', place: 'Brazil',
+     date: '2024-07-12', albums: ['Travel'] }
+   ```
+   `date` is optional (`''` if unknown); the Years/Months/Days views use it.
+3. The same photos power the Photos app, the Camera viewfinder, Maps slideshows and Memories. Albums are created automatically from the `albums` lists.
 
-## Customize places and slideshows
-Edit `photoItems` and `places` near the top of `script.js`. Each place has a list of photo indexes, so tapping a place in Maps opens its own slideshow. Add more places or photos there as needed.
+## 2. Add a place to Maps
+Add to `PLACES`:
+```js
+{ id: 'sao-paulo', name: 'São Paulo, Brazil', subtitle: 'Where I stayed', kind: 'travel',
+  coords: [-23.55, -46.63], zoom: 11, date: '2024-07-01',
+  description: 'A sentence or two.', photos: ['brazil-01', 'brazil-02'] }
+```
+`kind` is `school`, `home` or `travel` (changes the pin). `photos` are photo ids. Tapping the pin opens that place's photo slideshow. Tip: Brazil is currently centered on the whole country because the city isn't known. Change its `coords` and `zoom` to your city.
 
-## Deploy with GitHub Pages
-1. Upload the contents of this folder to your repository (not the ZIP itself).
-2. In repository **Settings → Pages**, choose **Deploy from a branch**.
-3. Select `main` and `/ (root)`, then Save.
+## 3. Add a project
+Add to `PROJECTS` (set `kind` to `Engineering`, `Software` or `Research`). `github`, `demo` and `screenshots` are optional; buttons appear only when filled in. Icon `glyph` options: `chip`, `bolt`, `code`, `flask`, `wrench`, `globe`.
 
-The lock screen cycles through Hello, Ndewo, Bonjour, Olá, and Hola. Swipe up or tap the prompt to unlock.
+## 4. Fill in the rest
+- **Contact buttons:** set `email` and `linkedin` in `CONFIG`. Anything left empty simply doesn't appear.
+- **Music:** edit `TRACKS` / `PLAYLISTS`. Add `audio: 'assets/music/clip.mp3'` to a track to make it play real sound.
+- **Books, Notes, Calendar, Files:** edit `BOOKS`, `NOTES`, `EVENTS`, `FOLDERS`. For a downloadable resume, put it in `assets/files/` and set its `url`.
+
+## 5. Placeholders
+Songs, books, notes, events and files ship as **placeholders** (`placeholder: true`) so you can see where things go. Nothing about you was invented. Replace them with real content and delete that line. Before publishing, set `showPlaceholders: false` in `CONFIG` to hide any leftovers, and any photo whose file is missing.
+
+## Deploy to GitHub Pages
+1. Upload the **contents** of this folder to your repository (not the ZIP itself).
+2. **Settings → Pages → Deploy from a branch → `main` / root → Save.**
+
+## How it behaves
+- **Desktop:** the phone is centered in a frame. **Phones/small screens:** it fills the screen.
+- Swipe up (or click) to unlock. Swipe up from the bottom, or press `Esc`, to go home. Swipe in from the left edge to go back. Click the frame's side button to lock again.
+- Swipe down on the home screen (or tap Search) for Spotlight.
+- Settings has working Dark Mode, Wallpapers and Airplane Mode; choices are saved in the visitor's own browser.
+
+## Notes
+- The map uses Leaflet with CARTO/OpenStreetMap tiles (Esri for satellite). If those can't load, Maps falls back to a simple pin board.
+- Inter (Google Fonts) stands in for Apple's SF Pro on non-Apple devices; Apple devices use the real thing.
+- This is an homage to the iOS look, not affiliated with Apple.

@@ -3,86 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f5f7">
-  <meta name="description" content="Explore Chi-Chi Nwosu's personal website, designed like an iPhone.">
-  <title>Chi-Chi's iPhone</title>
+  <meta name="theme-color" content="#e8e8ed">
+  <meta name="description" content="Chi-Chi Nwosu’s personal website, built like an iPhone. Unlock it and explore.">
+  <meta property="og:title" content="Chi-Chi’s iPhone">
+  <meta property="og:description" content="Pick up my phone and explore — Photos, Maps, Projects, and more.">
+  <title>Chi-Chi’s iPhone</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Inter is only a stand-in for Apple's SF Pro on non-Apple devices -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="stage">
-    <div class="intro-copy">
-      <div class="eyebrow">A LITTLE DIGITAL WORLD</div>
-      <h1>Chi-Chi's iPhone</h1>
-      <p>A personal website, one app at a time.</p>
-    </div>
-
-    <section class="phone" aria-label="Interactive iPhone">
-      <div class="side-button side-left"></div><div class="side-button side-right"></div>
-      <div class="screen">
-        <div class="dynamic-island"></div>
-
-        <section class="welcome-screen" id="welcomeScreen" aria-label="Welcome">
-          <div class="welcome-status"><span>9:41</span><span class="status-icons">● ᯤ ▰</span></div>
-          <div class="lock-date" id="lockDate">Tuesday, December 19</div>
-          <div class="lock-clock" id="lockClock">9:41</div>
-          <div class="hello-stack" aria-live="polite">
-            <div class="hello-word active">Hello.</div>
-            <div class="hello-word">Ndewo.</div>
-            <div class="hello-word">Bonjour.</div>
-            <div class="hello-word">Olá.</div>
-            <div class="hello-word">Hola.</div>
+    <div class="device-wrap">
+      <div class="device" id="device">
+        <i class="btn-hw l" style="top:118px;height:30px"></i>
+        <i class="btn-hw l" style="top:176px;height:56px"></i>
+        <i class="btn-hw l" style="top:244px;height:56px"></i>
+        <i class="btn-hw r" style="top:206px;height:96px"></i>
+        <div class="bezel">
+          <div class="screen" id="screen" data-theme="light" data-wp="aurora">
+            <noscript><p style="color:#fff;padding:90px 30px;text-align:center">This iPhone needs JavaScript to turn on.</p></noscript>
           </div>
-          <button class="unlock-prompt" id="unlockButton" aria-label="Slide up to open">
-            <span>Swipe up to open</span>
-            <span class="up-chevron">⌃</span>
-          </button>
-          <div class="home-indicator light"></div>
-        </section>
-
-        <section class="home-screen hidden" id="homeScreen" aria-label="Home screen">
-          <div class="status-bar"><span id="statusTime">9:41</span><span class="status-icons">● ᯤ ▰</span></div>
-          <div class="date-widget">
-            <div class="date-day" id="dateDay">MONDAY</div>
-            <div class="date-number" id="dateNumber">14</div>
-            <div class="date-note">A little bit of everything.</div>
-          </div>
-          <div class="app-grid" id="appGrid">
-            <button class="app" data-app="photos"><span class="app-icon photos"><i class="petals"></i></span><span>Photos</span></button>
-            <button class="app" data-app="camera"><span class="app-icon camera"><i></i></span><span>Camera</span></button>
-            <button class="app" data-app="maps"><span class="app-icon maps"><i>↗</i></span><span>Maps</span></button>
-            <button class="app" data-app="music"><span class="app-icon music"><b>♪</b></span><span>Music</span></button>
-            <button class="app" data-app="projects"><span class="app-icon projects"><b>⌘</b></span><span>Projects</span></button>
-            <button class="app" data-app="safari"><span class="app-icon safari"><i></i></span><span>Safari</span></button>
-            <button class="app" data-app="books"><span class="app-icon books"><b>▮</b></span><span>Books</span></button>
-            <button class="app" data-app="files"><span class="app-icon files"><b>▰</b></span><span>Files</span></button>
-            <button class="app" data-app="notes"><span class="app-icon notes"><b>≡</b></span><span>Notes</span></button>
-            <button class="app" data-app="calendar"><span class="app-icon calendar"><b><small>MON</small>14</b></span><span>Calendar</span></button>
-            <button class="app" data-app="research"><span class="app-icon research"><b>⌬</b></span><span>Research</span></button>
-            <button class="app" data-app="contact"><span class="app-icon contact"><b>●</b></span><span>Contact</span></button>
-          </div>
-          <div class="dock">
-            <button class="app dock-app" data-app="phone"><span class="app-icon phone-icon"><b>☎</b></span></button>
-            <button class="app dock-app" data-app="mail"><span class="app-icon mail-icon"><b>✉</b></span></button>
-            <button class="app dock-app" data-app="messages"><span class="app-icon messages-icon"><b>●</b></span></button>
-            <button class="app dock-app" data-app="settings"><span class="app-icon settings-icon"><b>⚙</b></span></button>
-          </div>
-          <div class="home-indicator"></div>
-        </section>
-
-        <section class="app-screen hidden" id="appScreen" aria-label="App window">
-          <div class="app-status"><span id="appTime">9:41</span><span class="status-icons">● ᯤ ▰</span></div>
-          <header class="app-header">
-            <button class="back-button" id="backButton" aria-label="Back to home">‹</button>
-            <div id="appTitle">Photos</div>
-            <button class="more-button" id="moreButton" aria-label="More options">•••</button>
-          </header>
-          <div class="app-content" id="appContent"></div>
-          <div class="home-indicator"></div>
-        </section>
+        </div>
       </div>
-    </section>
-    <div class="desktop-hint">Best explored on a phone, but works right here too.</div>
+    </div>
+    <p class="stage-note">Swipe up (or click) to unlock · <b>Esc</b> goes home · click the side button to lock</p>
   </main>
-  <script src="script.js"></script>
+
+  <!-- Leaflet powers the Maps app. If it can't load, Maps falls back to a simple pin board. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/apps-media.js"></script>
+  <script src="js/apps-life.js"></script>
+  <script src="js/boot.js"></script>
 </body>
 </html>
