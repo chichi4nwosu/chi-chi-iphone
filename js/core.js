@@ -36,18 +36,27 @@
 
   /* ---------- photos ---------- */
   const photoOK = {};
-  IOS.probePhotos = () => Promise.race([
-    Promise.all(D.PHOTOS.map(p => new Promise(res => { const i = new Image(); i.onload = () => { photoOK[p.id] = true; res(); }; i.onerror = () => { photoOK[p.id] = false; res(); }; i.src = p.src; }))),
-    new Promise(res => setTimeout(res, 3000))
-  ]);
-  IOS.photos = () => D.PHOTOS.filter(p => photoOK[p.id] || D.CONFIG.showPlaceholders);
+  /* GitHub Pages is case-sensitive (photo.JPG ≠ photo.jpg). Try sensible spellings of a filename. */
+  const variants = src => {
+    const m = String(src).match(/^(.*)\.([A-Za-z]+)$/); if (!m) return [src];
+    const exts = [...new Set([m[2], m[2].toLowerCase(), m[2].toUpperCase(), 'jpg', 'JPG', 'jpeg', 'JPEG', 'png', 'PNG', 'webp'])];
+    return exts.map(e => `${m[1]}.${e}`);
+  };
+  IOS.imgFix = img => {
+    img.dataset.o = img.dataset.o || img.getAttribute('src');
+    const list = variants(img.dataset.o), i = (+img.dataset.v || 0) + 1;
+    if (i < list.length) { img.dataset.v = i; img.src = list[i]; } else img.remove();
+  };
+  const loadFirst = list => new Promise(res => { let i = 0; const next = () => { if (i >= list.length) return res(null); const im = new Image(); im.onload = () => res(list[i]); im.onerror = () => { i++; next(); }; im.src = list[i]; }; next(); });
+  IOS.probePhotos = () => { D.PHOTOS.forEach(p => loadFirst(variants(p.src)).then(ok => { if (ok) { p.src = ok; photoOK[p.id] = true; } else photoOK[p.id] = false; })); };
+  IOS.photos = () => D.PHOTOS.filter(p => photoOK[p.id] !== false || D.CONFIG.showPlaceholders);
   IOS.photo = id => D.PHOTOS.find(p => p.id === id);
   const PAL = [['#9ec5e8', '#e8d3c4'], ['#b7d3b0', '#9bb3c9'], ['#e8c1b0', '#a9b6d3'], ['#c9b8e0', '#9fd0cf'], ['#e9d59a', '#e3a9a0'], ['#a8d5c6', '#c3b5de'], ['#f0b8c4', '#b5c9e8'], ['#c2d68f', '#8fc4c9']];
   IOS.palette = p => PAL[Math.max(0, D.PHOTOS.indexOf(p)) % PAL.length];
   IOS.tile = (p, o = {}) => {
     const [a, b] = IOS.palette(p);
     const tag = o.tag || 'button';
-    return `<${tag} class="ph ${o.cls || ''}" ${o.attrs || ''} style="--c1:${a};--c2:${b}" aria-label="${esc(p.title)}">${ic('photo').replace('class="ic"', 'class="ic ph-i"')}<img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy" decoding="async" onerror="this.remove()">${o.inner || ''}</${tag}>`;
+    return `<${tag} class="ph ${o.cls || ''}" ${o.attrs || ''} style="--c1:${a};--c2:${b}" aria-label="${esc(p.title)}">${ic('photo').replace('class="ic"', 'class="ic ph-i"')}<img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy" decoding="async" onerror="IOS.imgFix(this)">${o.inner || ''}</${tag}>`;
   };
 
   /* ---------- status bar & chrome ---------- */
@@ -494,7 +503,7 @@
       <div class="hi-zone" id="hiZone"></div><div class="hi" id="hi"></div>`;
     home = $('#home'); windows = $('#windows'); lock = $('#lock'); island = $('#island'); statusbar = $('#statusbar'); hi = $('#hi'); hiZone = $('#hiZone'); spot = $('#spot');
     fit(); window.addEventListener('resize', fit);
-    await IOS.probePhotos();
+    IOS.probePhotos();
     buildHome(); buildLock(); initSpot(); initHiZone();
     IOS.applySettings(); tickClock(); setInterval(tickClock, 5000);
     island.addEventListener('click', () => { if (island.classList.contains('live') && !IOS.locked) IOS.open('music'); });

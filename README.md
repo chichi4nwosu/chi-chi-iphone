@@ -44,6 +44,10 @@ Add to `PROJECTS` (set `kind` to `Engineering`, `Software` or `Research`). `gith
 - **Music:** edit `TRACKS` / `PLAYLISTS`. Add `audio: 'assets/music/clip.mp3'` to a track to make it play real sound.
 - **Books, Notes, Calendar, Files:** edit `BOOKS`, `NOTES`, `EVENTS`, `FOLDERS`. For a downloadable resume, put it in `assets/files/` and set its `url`.
 
+## Album covers & Spotify links
+- **Covers:** screenshot or crop a square album cover and save it as `assets/covers/<song id>.jpg`. The id is the first value in each `T('black', …)` line in `js/data.js` (for example `black.jpg`, `jamba.jpg`, `say-it-aint-so.jpg`). It shows up automatically in lists, the mini player and the big player.
+- **Links:** every song has an **Open in Spotify** button in the player. By default it searches Spotify for that song. For an exact link, in Spotify choose Share → Copy Song Link, then add `url: 'https://open.spotify.com/track/…'` inside that song's `T(…)` options.
+
 ## 5. Placeholders
 Songs, books, notes, events and files ship as **placeholders** (`placeholder: true`) so you can see where things go. Nothing about you was invented. Replace them with real content and delete that line. Before publishing, set `showPlaceholders: false` in `CONFIG` to hide any leftovers, and any photo whose file is missing.
 
@@ -61,3 +65,5 @@ Songs, books, notes, events and files ship as **placeholders** (`placeholder: tr
 - The map uses Leaflet with CARTO/OpenStreetMap tiles (Esri for satellite). If those can't load, Maps falls back to a simple pin board.
 - Inter (Google Fonts) stands in for Apple's SF Pro on non-Apple devices; Apple devices use the real thing.
 - This is an homage to the iOS look, not affiliated with Apple.
+
+- Photo filenames are forgiving: if `photo.JPG` is listed but you uploaded `photo.jpg` (or vice versa), the site finds it anyway.

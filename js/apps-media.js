@@ -45,7 +45,7 @@
     const track = $('.v-track', v);
     track.innerHTML = items.map(p => {
       const [a, b] = IOS.palette(p);
-      return `<div class="v-slide"><div class="v-img" style="--c1:${a};--c2:${b}"><div class="ph-msg">${ic('photo')}Add <b>${esc(p.src)}</b><br>to show this photo here.</div><img src="${esc(p.src)}" alt="${esc(p.title)}" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></div></div>`;
+      return `<div class="v-slide"><div class="v-img" style="--c1:${a};--c2:${b}"><div class="ph-msg">${ic('photo')}Add <b>${esc(p.src)}</b><br>to show this photo here.</div><img src="${esc(p.src)}" alt="${esc(p.title)}" onload="this.parentNode.classList.add('ok')" onerror="IOS.imgFix(this)"></div></div>`;
     }).join('');
     win.append(v);
     IOS.dragScroll(track);
@@ -117,7 +117,7 @@
     const STEP = 4800;
     function layer(p) {
       const [a, b] = IOS.palette(p);
-      return el(`<div class="layer-img" style="--c1:${a};--c2:${b};--ox:${30 + Math.random() * 40}%;--oy:${30 + Math.random() * 40}%"><img src="${esc(p.src)}" alt="" onerror="this.remove()"></div>`);
+      return el(`<div class="layer-img" style="--c1:${a};--c2:${b};--ox:${30 + Math.random() * 40}%;--oy:${30 + Math.random() * 40}%"><img src="${esc(p.src)}" alt="" onerror="IOS.imgFix(this)"></div>`);
     }
     function show() {
       const p = items[i], L = layer(p); s.insertBefore(L, $('.shade', s));
@@ -422,7 +422,7 @@
         body.innerHTML = `<div class="pc-head"><div style="flex:1;min-width:0"><h2>${esc(pl.name)}</h2><p>${esc(pl.subtitle)}</p></div>
             <div class="pc-nav"><button data-a="prev" aria-label="Previous place">${ic('chevL')}</button><button data-a="next" aria-label="Next place">${ic('chevR')}</button><button data-a="close" aria-label="Close">${ic('xmark')}</button></div></div>
           <div class="ms-scroll">
-            ${photos.length ? `<div class="pc-photos">${photos.map((p, k) => IOS.tile(p, { attrs: `data-k="${k}"` })).join('')}</div>` : `<div class="pc-photos"><div class="ph" style="flex:0 0 250px;aspect-ratio:4/3;border-radius:12px;--c1:#b8c6d4;--c2:#e4d3c4">${ic('photo').replace('class="ic"', 'class="ic ph-i"')}</div></div>`}
+            ${photos.length ? `<div class="pc-photos">${photos.map((p, k) => IOS.tile(p, { attrs: `data-k="${k}"` })).join('')}</div>` : ''}
             <div class="pc-actions"><button class="btn" data-a="slide" ${photos.length ? '' : 'disabled style="opacity:.4"'}>${ic('play')}Slideshow</button><a class="btn gray" target="_blank" rel="noopener" href="https://maps.apple.com/?ll=${pl.coords[0]},${pl.coords[1]}&q=${encodeURIComponent(pl.name)}">Open in Maps</a></div>
             ${pl.description ? `<div class="pc-desc">${esc(pl.description)}</div>` : ''}
             <div class="pc-meta"><div class="cell"><div class="grow">Photos</div><span class="val">${photos.length}</span></div>${pl.date ? `<div class="cell"><div class="grow">When</div><span class="val">${esc(fmtDate(pl.date) || pl.date)}</span></div>` : ''}<div class="cell"><div class="grow">Coordinates</div><span class="val" style="font-size:15px">${pl.coords[0].toFixed(2)}°, ${pl.coords[1].toFixed(2)}°</span></div></div>
@@ -496,8 +496,9 @@
     setVol(v) { this.vol = clamp(v, 0, 1); if (this.audio) this.audio.volume = this.vol; this.emit('tick'); }
   };
 
-  const art = (t, size, extra = '') => `<span class="art" style="--c1:${t.c1};--c2:${t.c2};width:${size}px;height:${size}px;${extra}">${ic('note')}</span>`;
-  const plArt = (p, size, extra = '') => art({ c1: p.c1, c2: p.c2 }, size, extra);
+  const art = (t, size, extra = '') => `<span class="art" style="--c1:${t.c1};--c2:${t.c2};width:${size}px;height:${size}px;${extra}">${ic('note')}${t.id ? `<img class="cov" src="assets/covers/${t.id}.jpg" alt="" loading="lazy" onerror="IOS.imgFix(this)">` : ''}</span>`;
+  const plArt = (p, size, extra = '') => art({ c1: p.c1, c2: p.c2, id: p.id }, size, extra);
+  const spotifyUrl = t => t.url || 'https://open.spotify.com/search/' + encodeURIComponent(t.title + ' ' + t.artist);
 
   IOS.register({
     id: 'music', name: 'Spotify', icon: 'spotify',
@@ -586,7 +587,7 @@
           <div class="np-meta"><div class="mm"><b></b><small></small></div></div>
           <div class="scrub"><div class="bar"><div class="fill"></div></div><div class="times"><span class="t0">0:00</span><span class="t1">-0:00</span></div></div>
           <div class="np-ctl"><button class="sm" data-a="shuf" aria-label="Shuffle">${ic('shuffle')}</button><button data-a="prev" aria-label="Previous">${ic('back')}</button><button class="big" data-a="pp" aria-label="Play or pause"></button><button data-a="next" aria-label="Next">${ic('fwd')}</button><button class="sm" data-a="rep" aria-label="Repeat">${ic('repeat')}</button></div>
-          <div class="vol">${ic('speaker', 16)}<div class="bar"><div class="fill"></div></div>${ic('speakerWave', 16)}</div></div>`);
+          <div class="vol">${ic('speaker', 16)}<div class="bar"><div class="fill"></div></div>${ic('speakerWave', 16)}</div><a class="np-open" target="_blank" rel="noopener">Open in Spotify</a></div>`);
         win.append(np); void np.offsetWidth; np.classList.add('on');
         IOS.setTone(win, 'light'); renderNP();
         on(np, 'click', '[data-a]', (e, b) => { const a = b.dataset.a; if (a === 'pp') player.toggle(); if (a === 'prev') player.prev(); if (a === 'next') player.next(); if (a === 'shuf') { player.shuffle = !player.shuffle; renderNP(); } if (a === 'rep') { player.repeat = !player.repeat; renderNP(); } });
@@ -613,7 +614,7 @@
         np.style.setProperty('--c1', t.c1); np.style.setProperty('--c2', t.c2);
         $('.npart', np).innerHTML = art(t, 400, 'width:100%;height:auto;aspect-ratio:1');
         np.classList.toggle('paused', !player.playing);
-        $('.np-meta b', np).textContent = t.title; $('.np-meta small', np).textContent = t.artist;
+        $('.np-open', np).href = spotifyUrl(t); $('.np-meta b', np).textContent = t.title; $('.np-meta small', np).textContent = t.artist;
         $('[data-a=pp]', np).innerHTML = ic(player.playing ? 'pause' : 'play');
         $('[data-a=shuf]', np).classList.toggle('on', player.shuffle); $('[data-a=rep]', np).classList.toggle('on', player.repeat);
         tickNP();

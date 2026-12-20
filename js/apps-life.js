@@ -12,7 +12,7 @@
     else IOS.media.toast(win, 'Sharing isn’t available here');
   };
   const portrait = () => IOS.photos().find(p => p.id === 'portrait-01');
-  const avatar = (size, fs) => { const p = D.PHOTOS.find(x => x.id === 'portrait-01'); return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${fs}px">${initials}${p ? `<img src="${esc(p.src)}" alt="" onerror="this.remove()">` : ''}</span>`; };
+  const avatar = (size, fs) => { const p = D.PHOTOS.find(x => x.id === 'portrait-01'); return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${fs}px">${initials}${p ? `<img src="${esc(p.src)}" alt="" onerror="IOS.imgFix(this)">` : ''}</span>`; };
   const emptyHTML = (t, d) => `<div class="empty"><b>${t}</b>${d}</div>`;
 
   /* ===================================================================
@@ -36,11 +36,13 @@
                 <div class="acts">${links[0] ? `<a class="btn" style="height:30px;padding:0 20px" target="_blank" rel="noopener" href="${esc(links[0].u)}">${links[0].t === 'Open Demo' ? 'Open' : 'Code'}</a>` : `<span class="btn get" style="color:var(--label2)">Project</span>`}
                 <button class="btn gray" data-a="share" style="width:30px;height:30px;padding:0;border-radius:50%" aria-label="Share">${ic('share')}</button></div></div></div>
               <div class="facts">${facts.map(f => `<div class="fact"><small>${esc(f.l)}</small><b>${esc(f.v)}</b><span>${esc(f.s)}</span></div>`).join('')}</div>
-              ${p.screenshots && p.screenshots.length ? `<div class="d-sec"><h3>Preview</h3></div><div class="shots">${p.screenshots.map(s => `<div class="ph" style="--c1:#c7d2de;--c2:#e9dccb"><img src="${esc(s)}" alt="" onerror="this.remove()"></div>`).join('')}</div>` : ''}
+              ${p.screenshots && p.screenshots.length ? `<div class="d-sec"><h3>Preview</h3></div><div class="shots">${p.screenshots.map(s => `<div class="ph" style="--c1:#c7d2de;--c2:#e9dccb"><img src="${esc(s)}" alt="" onerror="IOS.imgFix(this)"></div>`).join('')}</div>` : ''}
               <div class="d-sec"><h3>About</h3><p>${esc(p.description)}</p></div>
+              ${p.highlights && p.highlights.length ? `<div class="d-sec"><h3>What I did</h3><ul class="hl">${p.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}
               <div class="d-sec"><h3>Technologies</h3><div class="chips">${p.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>
               <div class="d-sec" style="padding-bottom:6px"><h3>Information</h3></div>
               <div class="group"><div class="cell"><div class="grow">Category</div><span class="val">${esc(p.kind)}</span></div>
+                ${[['Role', p.role], ['Organization', p.org], ['When', p.dates]].filter(r => r[1]).map(r => `<div class="cell"><div class="grow">${r[0]}</div><span class="val" style="white-space:normal;text-align:right;max-width:62%;font-size:15px">${esc(r[1])}</span></div>`).join('')}
                 ${links.map(l => `<a class="cell" target="_blank" rel="noopener" href="${esc(l.u)}"><div class="grow" style="color:var(--tint)">${l.t}</div>${chev}</a>`).join('')}</div>
               ${p.placeholder ? `<p class="sect-f" style="margin-top:-14px">This is a placeholder — replace it in js/data.js.</p>` : ''}`);
             pg.on('click', '[data-a=share]', () => share(win, { title: p.name, text: p.subtitle, url: location.href }));
@@ -154,13 +156,13 @@
       win.classList.add('win-books'); win.style.setProperty('--tint', '#f56a14');
       const all = visible(D.BOOKS), wanted = new Set(all.filter(b => b.status === 'want').map(b => b.id));
       const cover = (b, w, h, small) => `<span class="cover" style="--c1:${b.c1};--c2:${b.c2};width:${w}px;height:${h}px"><span class="cv"><b>${esc(b.title)}</b><small>${esc(b.author)}</small></span></span>`;
-      const label = { reading: 'Currently Reading', want: 'Want to Read', finished: 'Finished' };
+      const label = { reading: 'Currently Reading', want: 'Want to Read', finished: 'Finished', favorite: 'Favorite' };
       function detail(b) {
         return {
           mode: 'bare', title: b.title, threshold: 260, pb: 60, build(pg) {
             pg.add(`<div class="bk-detail">${cover(b, 170, 255)}<h1>${esc(b.title)}</h1><p>${esc(b.author)}</p>
-              <div class="row"><button class="btn" data-a="want">${wanted.has(b.id) ? ic('check') + 'In Want to Read' : 'Want to Read'}</button><button class="btn gray" data-a="share">${ic('share')}Share</button></div>
-              <div class="bk-note"><b>${esc(label[b.status])}</b><br>${esc(b.note || '')}</div>
+              <div class="row">${b.status === 'favorite' ? '' : `<button class="btn" data-a="want">${wanted.has(b.id) ? ic('check') + 'In Want to Read' : 'Want to Read'}</button>`}<button class="btn ${b.status === 'favorite' ? '' : 'gray'}" data-a="share">${ic('share')}Share</button></div>
+              <div class="bk-note"><b>${esc(label[b.status])}</b>${b.note ? '<br>' + esc(b.note) : ''}</div>
               ${b.status === 'reading' ? `<div class="prog-bar"><i style="width:${Math.round(b.progress * 100)}%"></i></div><div style="text-align:left;color:var(--label2);font-size:13px">${Math.round(b.progress * 100)}% complete</div>` : ''}
               ${b.placeholder ? `<p class="sect-f" style="padding:14px 0 0;margin:0;text-align:left">Placeholder — replace in js/data.js.</p>` : ''}</div>`);
             pg.on('click', '[data-a=want]', (e, btn) => { wanted.has(b.id) ? wanted.delete(b.id) : wanted.add(b.id); btn.innerHTML = wanted.has(b.id) ? ic('check') + 'In Want to Read' : 'Want to Read'; });
@@ -173,8 +175,9 @@
       const now = nav => ({
         title: 'Reading Now', pb: 100, build(pg) {
           if (!all.length) { pg.add(emptyHTML('No Books', 'Add books in js/data.js.')); return; }
-          const rd = all.filter(b => b.status === 'reading'), wn = all.filter(b => b.status === 'want'), fn = all.filter(b => b.status === 'finished');
+          const rd = all.filter(b => b.status === 'reading'), wn = all.filter(b => b.status === 'want'), fn = all.filter(b => b.status === 'finished'), fv = all.filter(b => b.status === 'favorite');
           if (rd.length) pg.add(`<div class="h-row" style="padding-top:2px"><h3>Continue</h3></div>` + rd.map(b => `<button class="bk-hero" data-id="${b.id}" style="margin-bottom:12px">${cover(b, 100, 150)}<span class="bi"><small>Currently Reading</small><b>${esc(b.title)}</b><small>${esc(b.author)}</small><span class="prog-bar"><i style="width:${Math.round(b.progress * 100)}%"></i></span><small>${Math.round(b.progress * 100)}% complete</small></span></button>`).join(''));
+          if (fv.length) pg.add(`<div class="h-row" style="padding-top:2px"><h3>Favorites</h3></div>${shelf(fv)}`);
           if (wn.length) pg.add(`<div class="h-row"><h3>Want to Read</h3></div>${shelf(wn)}`);
           if (fn.length) pg.add(`<div class="h-row"><h3>Finished</h3></div>${shelf(fn)}`);
           pg.on('click', '[data-id]', (e, b) => openB(nav, b.dataset.id));
@@ -182,7 +185,7 @@
       });
       const library = nav => ({
         title: 'Library', pb: 100, build(pg) {
-          pg.add(`<div style="padding:0 16px 12px"><div class="seg">${['All', 'Reading', 'Want', 'Finished'].map((t, i) => `<button data-f="${t.toLowerCase()}" class="${i === 0 ? 'on' : ''}">${t}</button>`).join('')}</div></div><div class="lst"></div>`);
+          pg.add(`<div style="padding:0 16px 12px"><div class="seg">${['All', ...[...new Set(all.map(b => b.status))].map(k => ({ reading: 'Reading', want: 'Want', finished: 'Finished', favorite: 'Favorites' }[k]))].map((t, i) => `<button data-f="${({ Favorites: 'favorite' }[t] || t.toLowerCase())}" class="${i === 0 ? 'on' : ''}">${t}</button>`).join('')}</div></div><div class="lst"></div>`);
           const lst = $('.lst', pg.el); let f = 'all';
           const draw = () => {
             const l = all.filter(b => f === 'all' || b.status === f);

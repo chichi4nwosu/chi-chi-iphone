@@ -707,3 +707,9 @@ body.mobile .sb-cell.r{justify-content:flex-end}
 .hello b{font-size:76px}
 .torch-glow{display:none}
 .hi[data-tone=dark]{background:#1c1c1e}
+
+.art .cov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.art .ic{position:relative}
+.art::after{z-index:1}
+.np-open{align-self:center;margin-top:18px;padding:9px 20px;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600;text-decoration:none;backdrop-filter:blur(10px)}
+.hl{margin:0;padding-left:20px;font-size:15px;line-height:1.45}.hl li{margin-bottom:7px}
