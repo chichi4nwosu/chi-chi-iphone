@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8e8ed">
+  <meta name="description" content="Chi-Chi Nwosu’s personal website, built like an iPhone. Unlock it and explore.">
+  <meta property="og:title" content="Chi-Chi’s iPhone">
+  <meta property="og:description" content="Pick up my phone and explore — Photos, Maps, Projects, and more.">
+  <title>Chi-Chi’s iPhone</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Inter is only a stand-in for Apple's SF Pro on non-Apple devices -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="stage">
+    <div class="device-wrap">
+      <div class="device" id="device">
+        <i class="btn-hw l" style="top:118px;height:30px"></i>
+        <i class="btn-hw l" style="top:176px;height:56px"></i>
+        <i class="btn-hw l" style="top:244px;height:56px"></i>
+        <i class="btn-hw r" style="top:206px;height:96px"></i>
+        <div class="bezel">
+          <div class="screen" id="screen" data-theme="light" data-wp="aurora">
+            <noscript><p style="color:#fff;padding:90px 30px;text-align:center">This iPhone needs JavaScript to turn on.</p></noscript>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="stage-note">Swipe up (or click) to unlock · <b>Esc</b> goes home · click the side button to lock</p>
+  </main>
+
+  <!-- Leaflet powers the Maps app. If it can't load, Maps falls back to a simple pin board. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/apps-media.js"></script>
+  <script src="js/apps-life.js"></script>
+  <script src="js/boot.js"></script>
+</body>
+</html>
